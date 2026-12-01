@@ -8,7 +8,7 @@ and *which companies and apps* they have.
 1. In the app's Supabase project: Authentication › Providers › **New provider** › *Auto-discovery (OIDC)*:
    - identifier `custom:parto`
    - issuer `https://ndqxtmitezkiyfhmdein.supabase.co/auth/v1`
-   - client id from the Konto (docs/setup.md step 3), no secret (public client)
+   - client id and secret from the Konto (docs/setup.md step 3); the secret is typed in the dashboard only
    - scopes `openid email profile`
 2. In the app: a button "Mit Parto Konto anmelden":
 

@@ -22,7 +22,7 @@ Authentication › **OAuth Server** (beta): enable it.
 
 ## 3. Register one OAuth client per app and environment
 
-Authentication › OAuth Server › **Add client** (type *public*, PKCE; token endpoint auth `none`):
+Authentication › OAuth Apps › **Add client** (confidential: the app's Supabase exchanges the code on its server, so it keeps the secret; the secret goes only into that app's provider settings, never into chat or the repo):
 
 | Client name | Redirect URI | stored in |
 | --- | --- | --- |
