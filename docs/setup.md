@@ -38,9 +38,12 @@ update public.apps set client_id_test = '<client id>' where key = 'projects';
 ## 4. Sign-in methods of the Konto
 
 - Email: on, **confirm email** on, minimum password length 10, leaked-password protection on.
-- **Azure (Microsoft)**: same app registration as Projects (docs/microsoft-signin.md in professional-diary), add the
-  redirect URI `https://ndqxtmitezkiyfhmdein.supabase.co/auth/v1/callback` there, then paste client id and secret
-  in Authentication › Providers › Azure. Tenant URL empty (any company).
+- **Azure (Microsoft)**: its own app registration **"Parto Konto"** in Azure (multitenant, platform *Web*,
+  redirect URI `https://ndqxtmitezkiyfhmdein.supabase.co/auth/v1/callback`, optional claims `email` and `xms_edov`
+  as in professional-diary docs/microsoft-signin.md). The old registration "Professional Diary" stays unchanged
+  for Projects. Paste client id and secret in Authentication › Providers › Azure; tenant URL empty (any company).
+  Until the publisher is verified (MPN id of Parto GmbH), an admin of each customer tenant has to approve the
+  app once – on the go-live list.
 - MFA: TOTP on.
 - Open sign-up: **on** (people create an account, the company stays *pending* until Parto approves it).
 
