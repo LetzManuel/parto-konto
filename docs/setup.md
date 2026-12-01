@@ -3,7 +3,9 @@
 What Manuel does once in the dashboards. Nothing here needs a secret in chat or in the repository: every
 secret is typed into the dashboard only.
 
-Supabase project: **parto-konto** (`ndqxtmitezkiyfhmdein`, Ireland, organisation "Parto Org").
+Supabase project: **parto-konto** (`ndqxtmitezkiyfhmdein`, Ireland, organisation "Parto Org"). There is one Konto
+for test and production (Manuel, 1 Dec 2026: no external customers yet): `konto.parto.at` is the main address,
+`test-konto.parto.at` the same site with a TEST badge.
 The schema is in `supabase/migrations/` and already applied (1 Dec 2026).
 
 ## 1. Asymmetric signing keys (needed for ID tokens)
@@ -14,19 +16,20 @@ key and rotate to it. OpenID Connect ID tokens fail as long as the project signs
 ## 2. Turn on the OAuth 2.1 server
 
 Authentication › **OAuth Server** (beta): enable it.
-- Site URL (Authentication › URL Configuration): `https://test-konto.parto.at`
+- Site URL (Authentication › URL Configuration): `https://konto.parto.at`
 - Authorization path: `/oauth/consent`
-- Redirect URLs: `https://test-konto.parto.at/**`, `http://localhost:5173/**`
+- Redirect URLs: `https://konto.parto.at/**`, `https://test-konto.parto.at/**`, `http://localhost:5173/**`
 
 ## 3. Register one OAuth client per app and environment
 
 Authentication › OAuth Server › **Add client** (type *public*, PKCE; token endpoint auth `none`):
 
-| App | Redirect URI (test) |
-| --- | --- |
-| Parto Projects | the auth callback of the Projects **test** cloud: `https://hwtqoaxsgsoxlnwdurfl.supabase.co/auth/v1/callback` |
-| Parto Punchout | the Punchout cloud's callback: `https://hdmaovysifytteuuzwup.supabase.co/auth/v1/callback` |
-| Parto Plugins | the Plugins cloud's callback: `https://zjuvqkjshnzmeljijvjh.supabase.co/auth/v1/callback` |
+| Client name | Redirect URI | stored in |
+| --- | --- | --- |
+| Parto Projects | `https://bvqwfdhrqrsnxnxvmzgn.supabase.co/auth/v1/callback` (production cloud) | `client_id_prod` |
+| Parto Projects Test | `https://hwtqoaxsgsoxlnwdurfl.supabase.co/auth/v1/callback` (test cloud) | `client_id_test` |
+| Parto Punchout | `https://hdmaovysifytteuuzwup.supabase.co/auth/v1/callback` | `client_id_prod` |
+| Parto Plugins | `https://zjuvqkjshnzmeljijvjh.supabase.co/auth/v1/callback` | `client_id_prod` |
 
 (The apps sign in with Supabase's own "custom OIDC provider", so the redirect goes to each app's Supabase
 project, not to the app.) Then store the client ids so the consent page knows them as Parto's own apps:
@@ -66,5 +69,5 @@ follows.)
 
 Cloudflare Pages, new project from this repository:
 - Build command `npm ci && npm run build -w web`, output directory `web/dist`, Node 22.
-- Custom domain `test-konto.parto.at` (CNAME at the DNS of parto.at).
+- Custom domains `konto.parto.at` and `test-konto.parto.at` (CNAME → `parto-konto.pages.dev` at the DNS of parto.at).
 - `web/public/_redirects` sends every path to the single page; `web/public/_headers` sets the security headers.
