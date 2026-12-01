@@ -60,6 +60,13 @@ select pg_temp.check((select count(*) from public.org_apps where org_id = (selec
                      'anna cannot read beta licences');
 select pg_temp.check((select count(*) from public.org_members where org_id = (select id from t_ids where k = 'beta')) = 0,
                      'anna cannot read beta members');
+-- TRUNCATE ignores RLS: the API roles must not have it
+do $$ begin
+  truncate public.orgs cascade;
+  raise exception 'FAILED: member truncated orgs';
+exception when others then
+  if sqlerrm like 'FAILED%' then raise; end if;
+end $$;
 -- a member cannot grant itself a licence
 do $$ begin
   insert into public.org_apps (org_id, app_key) values ((select id from t_ids where k = 'alpha'), 'plugins');
@@ -137,7 +144,11 @@ do $$ begin
   raise exception 'FAILED: anon may call my_apps';
 exception when insufficient_privilege then null;
 end $$;
-select pg_temp.check((select count(*) from public.apps) = 0, 'anon cannot read apps');
+do $$ begin
+  perform count(*) from public.apps;
+  raise exception 'FAILED: anon may read apps';
+exception when insufficient_privilege then null;
+end $$;
 reset role;
 
 \echo 'isolation_test: all checks passed'

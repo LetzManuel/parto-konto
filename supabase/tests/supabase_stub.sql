@@ -16,6 +16,7 @@ $$;
 grant usage on schema auth, extensions to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 grant usage on schema public to anon, authenticated;
--- Supabase's default privileges: the API roles get table rights, RLS decides
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+-- Like new Supabase projects: the API roles get no table rights by default, the migrations grant them
+alter default privileges in schema public grant references, trigger, truncate on tables to anon, authenticated;
+alter default privileges in schema public grant all on tables to service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
