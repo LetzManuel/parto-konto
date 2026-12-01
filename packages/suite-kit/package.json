@@ -1,0 +1,17 @@
+{
+  "name": "@parto/suite-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App switcher and Konto helpers shared by the Parto Professional Suite apps",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "icons": "node scripts/icons.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

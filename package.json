@@ -1,0 +1,22 @@
+{
+  "name": "parto-konto",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Parto Konto: one sign-in, companies and licences for the Parto Professional Suite, plus the shared app switcher",
+  "type": "module",
+  "workspaces": ["packages/suite-kit", "web"],
+  "scripts": {
+    "build": "npm run build -w packages/suite-kit && npm run build -w web",
+    "test": "npm test -w packages/suite-kit && npm test -w web",
+    "typecheck": "npm run typecheck -w packages/suite-kit && npm run typecheck -w web",
+    "test:db": "bash scripts/test-db.sh",
+    "dev": "npm run dev -w web"
+  },
+  "devDependencies": {
+    "jsdom": "25.0.1",
+    "typescript": "5.6.3",
+    "vite": "5.4.21",
+    "vitest": "2.1.9"
+  },
+  "engines": { "node": ">=20" }
+}

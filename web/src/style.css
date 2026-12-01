@@ -1,0 +1,27 @@
+:root { --navy: #162945; --line: #d9dde5; --ink: #1d2433; --quiet: #5b6475; --accent: #2f6fd6; --bg: #f5f6f9; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+.bar { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; background: var(--navy); color: #fff; }
+.bar .brand { color: #fff; text-decoration: none; font-size: 18px; letter-spacing: .02em; }
+.bar .env { background: #d8a743; color: var(--navy); font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+.grow { flex: 1; }
+button.link { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; }
+main { max-width: 880px; margin: 24px auto; padding: 0 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; margin-bottom: 16px; }
+.card.narrow { max-width: 420px; margin: 40px auto; }
+h1 { font-size: 22px; margin: 0 0 16px; } h2 { font-size: 17px; margin: 0 0 12px; }
+label { display: block; margin-bottom: 12px; font-size: 13px; color: var(--quiet); }
+input { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+button { padding: 8px 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; font: inherit; cursor: pointer; }
+button.primary { background: var(--navy); color: #fff; border-color: var(--navy); }
+button.wide { width: 100%; }
+.or { text-align: center; color: var(--quiet); margin: 12px 0; }
+.error { color: #b3261e; }
+.row { display: flex; gap: 8px; } .row input { margin: 0; }
+.apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
+.apps li { border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.apps a { display: block; font-weight: 600; color: var(--navy); text-decoration: none; }
+.apps small { color: var(--quiet); }
+.orgs { padding-left: 18px; } .orgs li { margin-bottom: 10px; }
+form.invite { display: flex; gap: 8px; margin-top: 6px; max-width: 520px; } form.invite input { margin: 0; }
+code { word-break: break-all; font-size: 12px; }
