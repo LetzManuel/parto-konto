@@ -25,3 +25,5 @@ button.wide { width: 100%; }
 .orgs { padding-left: 18px; } .orgs li { margin-bottom: 10px; }
 form.invite { display: flex; gap: 8px; margin-top: 6px; max-width: 520px; } form.invite input { margin: 0; }
 code { word-break: break-all; font-size: 12px; }
+.qr { display: block; width: 200px; height: 200px; margin: 12px auto; }
+.hint { color: #5b6475; font-size: 14px; }

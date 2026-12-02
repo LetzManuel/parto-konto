@@ -18,6 +18,7 @@ export interface AlreadyConsented {
 
 export type ConsentStep =
   | { kind: 'login' }
+  | { kind: 'mfa' }
   | { kind: 'redirect'; url: string }
   | { kind: 'approve'; authorizationId: string }
   | { kind: 'ask'; authorizationId: string; clientName: string; scopes: string[] }
@@ -32,9 +33,12 @@ export function nextConsentStep(input: {
   signedIn: boolean;
   details?: AuthorizationDetails | AlreadyConsented | null;
   firstParty?: boolean;
+  /** Two-factor session (see isStrong); the apps trust a Konto sign-in as two-factor, so it must be one. */
+  strong?: boolean;
 }): ConsentStep {
   if (!input.authorizationId) return { kind: 'error', message: 'missing authorization_id' };
   if (!input.signedIn) return { kind: 'login' };
+  if (!input.strong) return { kind: 'mfa' };
   const d = input.details;
   if (!d) return { kind: 'error', message: 'authorization request not found or expired' };
   if ('redirect_url' in d) return { kind: 'redirect', url: d.redirect_url };
@@ -55,4 +59,15 @@ export function safeNext(next: string | null | undefined): string {
   if (!next) return '/';
   if (!next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/';
   return next;
+}
+
+/**
+ * Whether the Konto session counts as two-factor: a code was entered (aal2) or it came from "Sign in with
+ * Microsoft" (amr method oauth; Microsoft asks the company's own second step). Projects counts every OAuth
+ * sign-in as two-factor (strong_signin), so the Konto only signs people in to the apps with such a session.
+ */
+export function isStrong(aal: { currentLevel?: string | null; currentAuthenticationMethods?: (string | { method: string })[] } | null | undefined): boolean {
+  if (!aal) return false;
+  return aal.currentLevel === 'aal2' ||
+    !!aal.currentAuthenticationMethods?.some((m) => (typeof m === 'string' ? m : m.method) === 'oauth');
 }

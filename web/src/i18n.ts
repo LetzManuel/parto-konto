@@ -35,6 +35,13 @@ const de = {
   signingIn: 'Anmeldung läuft …',
   error: 'Etwas ist schiefgegangen:',
   back: 'Zur Übersicht',
+  mfaTitle: 'Zweiter Schritt',
+  mfaWhy: 'Die Parto-Apps vertrauen deiner Anmeldung im Konto. Deshalb braucht sie einen zweiten Schritt: den Code aus deiner Authenticator-App (oder die Anmeldung mit Microsoft).',
+  mfaSetup: 'Scanne den QR-Code mit einer Authenticator-App (z. B. Microsoft oder Google Authenticator) und gib den angezeigten Code ein.',
+  mfaSecret: 'Oder den Schlüssel von Hand eintragen:',
+  mfaCode: 'Code (6 Ziffern)',
+  mfaGo: 'Bestätigen',
+  mfaWrong: 'Der Code stimmt nicht. Versuch es mit dem aktuellen Code noch einmal.',
 };
 const en: typeof de = {
   title: 'Parto Account',
@@ -68,6 +75,13 @@ const en: typeof de = {
   signingIn: 'Signing in …',
   error: 'Something went wrong:',
   back: 'Back to overview',
+  mfaTitle: 'Second step',
+  mfaWhy: 'The Parto apps trust your Konto sign-in, so it needs a second step: the code from your authenticator app (or signing in with Microsoft).',
+  mfaSetup: 'Scan the QR code with an authenticator app (e.g. Microsoft or Google Authenticator) and enter the code it shows.',
+  mfaSecret: 'Or enter the key by hand:',
+  mfaCode: 'Code (6 digits)',
+  mfaGo: 'Confirm',
+  mfaWrong: 'The code is not right. Try again with the current code.',
 };
 
 export const T = LANG === 'de' ? de : en;

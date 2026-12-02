@@ -3,7 +3,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { defineAppSwitcher, tiles, type PartoAppSwitcher, type SuiteApp } from '@parto/suite-kit';
 import { ENV, KONTO_CFG } from './config';
-import { nextConsentStep, safeNext, clientIdOf, type AuthorizationDetails, type AlreadyConsented } from './consent';
+import { isStrong, nextConsentStep, safeNext, clientIdOf, type AuthorizationDetails, type AlreadyConsented } from './consent';
 import { LANG, T } from './i18n';
 import './style.css';
 
@@ -149,7 +149,9 @@ async function consentPage(signedIn: boolean) {
   const authorizationId = new URLSearchParams(location.search).get('authorization_id');
   let details: AuthorizationDetails | AlreadyConsented | null = null;
   let firstParty = false;
-  if (authorizationId && signedIn) {
+  let strong = false;
+  if (signedIn) strong = isStrong((await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data);
+  if (authorizationId && signedIn && strong) {
     const { data, error } = await sb.auth.oauth.getAuthorizationDetails(authorizationId);
     if (error) return fail(error);
     details = data as AuthorizationDetails | AlreadyConsented;
@@ -158,10 +160,13 @@ async function consentPage(signedIn: boolean) {
       firstParty = fp === true;
     }
   }
-  const step = nextConsentStep({ authorizationId, signedIn, details, firstParty });
+  const step = nextConsentStep({ authorizationId, signedIn, details, firstParty, strong });
   switch (step.kind) {
     case 'login':
       location.replace(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
+      return;
+    case 'mfa':
+      location.replace(`/mfa?next=${encodeURIComponent(location.pathname + location.search)}`);
       return;
     case 'redirect':
       location.replace(step.url);
@@ -197,6 +202,46 @@ async function consentPage(signedIn: boolean) {
   }
 }
 
+// ------------------------------------------------------------------ second step (TOTP)
+// Set up on first use, then asked whenever an app sign-in needs it. The secret stays between Supabase and the
+// person's authenticator app; it is shown once for typing in by hand and never stored here.
+async function mfaPage() {
+  const next = safeNext(new URLSearchParams(location.search).get('next'));
+  if (isStrong((await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data)) return location.replace(next);
+  const { data: f, error } = await sb.auth.mfa.listFactors();
+  if (error) return fail(error);
+  let factorId = f?.totp?.find((x) => x.status === 'verified')?.id ?? null;
+  let setup = '';
+  if (!factorId) {
+    // An unfinished setup would block a new one.
+    for (const x of f?.all ?? []) if (x.status !== 'verified') await sb.auth.mfa.unenroll({ factorId: x.id });
+    const { data: e, error: e2 } = await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Parto Konto' });
+    if (e2 || !e) return fail(e2 ?? 'enroll');
+    factorId = e.id;
+    setup = `<p>${T.mfaSetup}</p>
+      <img class="qr" alt="QR" src="${esc(e.totp.qr_code)}">
+      <p class="hint">${T.mfaSecret} <code>${esc(e.totp.secret)}</code></p>`;
+  }
+  shell(`
+    <section class="card narrow">
+      <h1>${T.mfaTitle}</h1>
+      <p class="hint">${T.mfaWhy}</p>
+      ${setup}
+      <form id="code">
+        <label>${T.mfaCode}<input name="code" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9 ]{6,7}"></label>
+        <button class="primary wide">${T.mfaGo}</button>
+        <p class="error" id="err" hidden>${T.mfaWrong}</p>
+      </form>
+    </section>`, true);
+  document.getElementById('code')!.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const code = String(new FormData(ev.target as HTMLFormElement).get('code')).replace(/\s/g, '');
+    const { error: v } = await sb.auth.mfa.challengeAndVerify({ factorId: factorId!, code });
+    if (v) document.getElementById('err')!.hidden = false;
+    else location.replace(next);
+  });
+}
+
 // ------------------------------------------------------------------ router
 async function route() {
   const { data } = await sb.auth.getSession();
@@ -206,6 +251,7 @@ async function route() {
   if (path === '/login') return user ? location.replace(safeNext(new URLSearchParams(location.search).get('next'))) : loginPage();
   if (!user) return location.replace(`/login?next=${encodeURIComponent(location.pathname + location.search)}`);
   if (path === '/invite') return invitePage();
+  if (path === '/mfa') return mfaPage();
   return homePage(user.id);
 }
 
