@@ -26,7 +26,7 @@ describe('<parto-app-switcher>', () => {
   it('opens on click and shows licensed apps, the Konto and the current app marked', () => {
     const el = mount({ current: 'projects', env: 'test', lang: 'de' });
     el.apps = apps;
-    expect(one(el, '.panel').hidden).toBe(true);
+    expect(el.shadowRoot!.querySelector('.panel')).toBeNull();
     one(el, 'button.grid').click();
     expect(one(el, 'button.grid').getAttribute('aria-expanded')).toBe('true');
     const links = all(el, '.tiles a');

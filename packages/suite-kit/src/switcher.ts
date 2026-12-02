@@ -150,7 +150,9 @@ export class PartoAppSwitcher extends HTMLElement {
     this.root.innerHTML =
       `<style>${STYLE}</style>` +
       `<button class="grid" type="button" aria-haspopup="true" aria-expanded="${this._open}" aria-label="${t.open}" title="${t.open}">${GRID_ICON}</button>` +
-      `<div class="panel" role="region" aria-label="${t.suite}"${this._open ? '' : ' hidden'}><h2>${t.suite}</h2>${body}</div>`;
+      // Closed = no panel at all: a hidden heading would still be found by the host page's tools and tests
+      // (e.g. Playwright pierces the shadow root and takes it for the page title).
+      (this._open ? `<div class="panel" role="region" aria-label="${t.suite}"><h2>${t.suite}</h2>${body}</div>` : '');
     this.root.querySelector('button.grid')!.addEventListener('click', () => this.toggle());
   }
 }
